@@ -1,0 +1,16 @@
+name: Label as a stranger
+on:
+  workflow_dispatch:
+    inputs:
+      issue:
+        description: Issue number to label
+        required: true
+permissions:
+  issues: write
+jobs:
+  label:
+    runs-on: ubuntu-latest
+    steps:
+      - run: gh issue edit "${{ inputs.issue }}" --add-label sofa --repo "${{ github.repository }}"
+        env:
+          GH_TOKEN: ${{ github.token }}
