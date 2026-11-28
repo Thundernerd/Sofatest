@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Sofatest</title>
     <script>
-      // Apply the theme before first paint, so the page never flashes the wrong one,
-      // and fill in the footer's year from the visitor's clock once the page is parsed.
+      // Apply the theme and the text size before first paint, so the page never flashes
+      // the wrong one, and fill in the footer's year from the visitor's clock once the page is parsed.
       (function () {
         var theme = "light";
         try {
@@ -15,6 +15,16 @@
           else if (matchMedia("(prefers-color-scheme: dark)").matches) theme = "dark";
         } catch (e) {}
         document.documentElement.dataset.theme = theme;
+
+        // Text size is kept on this device only; it is never synced.
+        var size = "medium";
+        try {
+          var storedSize = localStorage.getItem("textSize");
+          if (storedSize === "small" || storedSize === "medium" || storedSize === "large") {
+            size = storedSize;
+          }
+        } catch (e) {}
+        document.documentElement.dataset.textSize = size;
 
         document.addEventListener("DOMContentLoaded", function () {
           var year = document.getElementById("footer-year");
@@ -27,9 +37,16 @@
   <body>
     <header>
       <h1>Sofatest</h1>
-      <button id="theme-toggle" type="button" aria-pressed="false" aria-label="Toggle dark mode">
-        🌙 Dark
-      </button>
+      <div class="header-controls">
+        <div id="text-size" role="group" aria-label="Text size">
+          <button type="button" data-size="small" aria-pressed="false">Small</button>
+          <button type="button" data-size="medium" aria-pressed="true" class="is-active">Medium</button>
+          <button type="button" data-size="large" aria-pressed="false">Large</button>
+        </div>
+        <button id="theme-toggle" type="button" aria-pressed="false" aria-label="Toggle dark mode">
+          🌙 Dark
+        </button>
+      </div>
     </header>
     <section id="sync" hidden aria-labelledby="sync-title">
       <h2 id="sync-title">Sync across devices</h2>
@@ -73,6 +90,7 @@
         This is a small demo page. Use the button in the header to switch between the light and
         dark themes. Your choice is remembered; until you make one, the page follows your
         system's theme. Turn on sync to have your choice follow you to your other devices.
+        You can also pick a small, medium or large text size; that choice stays on this device.
       </p>
     </main>
     <footer>
