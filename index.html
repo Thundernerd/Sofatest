@@ -25,14 +25,51 @@
         🌙 Dark
       </button>
     </header>
+    <section id="sync" hidden aria-labelledby="sync-title">
+      <h2 id="sync-title">Sync across devices</h2>
+      <div id="sync-off">
+        <p class="sync-hint">
+          Turn on sync to get a code, or enter a code from another device. No account needed.
+        </p>
+        <div class="sync-row">
+          <button id="sync-enable" type="button">Turn on sync</button>
+          <form id="sync-link-form" class="sync-row">
+            <label for="sync-code-input">Enter a code</label>
+            <input
+              id="sync-code-input"
+              type="text"
+              autocomplete="off"
+              autocapitalize="characters"
+              spellcheck="false"
+              placeholder="XXXX-XXXX-…"
+            />
+            <button type="submit">Link</button>
+          </form>
+        </div>
+      </div>
+      <div id="sync-on" hidden>
+        <p class="sync-hint">
+          Sync is on. Your code is <code id="sync-code"></code>. Enter it on another device or
+          open this link there:
+        </p>
+        <div class="sync-row">
+          <input id="sync-link" type="text" readonly aria-label="Sync link" />
+          <button id="sync-copy-code" type="button">Copy code</button>
+          <button id="sync-copy-link" type="button">Copy link</button>
+          <button id="sync-stop" type="button">Stop syncing on this device</button>
+        </div>
+      </div>
+      <p id="sync-status" class="sync-status" aria-live="polite"></p>
+    </section>
     <main>
       <h2>Welcome</h2>
       <p>
         This is a small demo page. Use the button in the header to switch between the light and
         dark themes. Your choice is remembered; until you make one, the page follows your
-        system's theme.
+        system's theme. Turn on sync to have your choice follow you to your other devices.
       </p>
     </main>
     <script src="theme.js" defer></script>
+    <script src="sync.js" defer></script>
   </body>
 </html>
