@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Sofatest</title>
+    <script>
+      // Apply the theme before first paint, so the page never flashes the wrong one.
+      (function () {
+        var theme = "light";
+        try {
+          var stored = localStorage.getItem("theme");
+          if (stored === "light" || stored === "dark") theme = stored;
+          else if (matchMedia("(prefers-color-scheme: dark)").matches) theme = "dark";
+        } catch (e) {}
+        document.documentElement.dataset.theme = theme;
+      })();
+    </script>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header>
+      <h1>Sofatest</h1>
+      <button id="theme-toggle" type="button" aria-pressed="false" aria-label="Toggle dark mode">
+        🌙 Dark
+      </button>
+    </header>
+    <main>
+      <h2>Welcome</h2>
+      <p>
+        This is a small demo page. Use the button in the header to switch between the light and
+        dark themes. Your choice is remembered; until you make one, the page follows your
+        system's theme.
+      </p>
+    </main>
+    <script src="theme.js" defer></script>
+  </body>
+</html>
