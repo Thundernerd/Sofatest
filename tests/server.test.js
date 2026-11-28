@@ -187,6 +187,7 @@ test("serves only the allow-listed static files", async () => {
   }
   const index = await (await api("GET", "/")).text();
   assert.match(index, /id="theme-toggle"/);
+  assert.match(index, /id="footer-year"/);
   for (const p of [
     "/server.js",
     "/README.md",
