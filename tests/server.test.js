@@ -179,6 +179,7 @@ test("serves only the allow-listed static files", async () => {
     ["/styles.css", "text/css"],
     ["/theme.js", "text/javascript"],
     ["/sync.js", "text/javascript"],
+    ["/accent.js", "text/javascript"],
   ]) {
     const res = await api("GET", p);
     assert.equal(res.status, 200, p);

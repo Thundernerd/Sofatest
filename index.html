@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Sofatest</title>
     <script>
-      // Apply the theme and the text size before first paint, so the page never flashes
+      // Apply the theme, the text size and the accent colour before first paint, so the page never flashes
       // the wrong one, and fill in the footer's year from the visitor's clock once the page is parsed.
       (function () {
         var theme = "light";
@@ -26,6 +26,13 @@
         } catch (e) {}
         document.documentElement.dataset.textSize = size;
 
+        var accent = "blue";
+        try {
+          var a = localStorage.getItem("accent");
+          if (["blue", "green", "purple", "orange", "pink"].indexOf(a) !== -1) accent = a;
+        } catch (e) {}
+        document.documentElement.dataset.accent = accent;
+
         document.addEventListener("DOMContentLoaded", function () {
           var year = document.getElementById("footer-year");
           if (year) year.textContent = String(new Date().getFullYear());
@@ -38,6 +45,14 @@
     <header>
       <h1>Sofatest</h1>
       <div class="header-controls">
+        <fieldset id="accent-picker" class="accent-picker">
+          <legend class="visually-hidden">Accent colour</legend>
+          <input class="accent-swatch" type="radio" name="accent" value="blue" aria-label="Blue (default)" checked />
+          <input class="accent-swatch" type="radio" name="accent" value="green" aria-label="Green" />
+          <input class="accent-swatch" type="radio" name="accent" value="purple" aria-label="Purple" />
+          <input class="accent-swatch" type="radio" name="accent" value="orange" aria-label="Orange" />
+          <input class="accent-swatch" type="radio" name="accent" value="pink" aria-label="Pink" />
+        </fieldset>
         <div id="text-size" role="group" aria-label="Text size">
           <button type="button" data-size="small" aria-pressed="false">Small</button>
           <button type="button" data-size="medium" aria-pressed="true" class="is-active">Medium</button>
@@ -89,7 +104,8 @@
       <p>
         This is a small demo page. Use the button in the header to switch between the light and
         dark themes. Your choice is remembered; until you make one, the page follows your
-        system's theme. Turn on sync to have your choice follow you to your other devices.
+        system's theme. Pick an accent colour with the swatches next to it; it is remembered on
+        this device. Turn on sync to have your choice follow you to your other devices.
         You can also pick a small, medium or large text size; that choice stays on this device.
       </p>
     </main>
@@ -97,6 +113,7 @@
       <p>© <span id="footer-year"></span> Sofatest</p>
     </footer>
     <script src="theme.js" defer></script>
+    <script src="accent.js" defer></script>
     <script src="sync.js" defer></script>
   </body>
 </html>

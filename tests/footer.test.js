@@ -18,10 +18,10 @@ function fixedDate(iso) {
 }
 
 // Runs the inline head script against a fake document, then fires DOMContentLoaded.
-// `stored` is shorthand for the stored theme; `storage` maps any keys to values.
+// `stored` is shorthand for the stored theme and `storedAccent` for the stored accent; `storage` maps any keys to values.
 // `storageThrows` makes every localStorage read throw, as in a blocked private mode.
-function run({ date, footer = true, stored = null, storage = {}, storageThrows = false } = {}) {
-  const values = { ...(stored !== null ? { theme: stored } : {}), ...storage };
+function run({ date, footer = true, stored = null, storedAccent = null, storage = {}, storageThrows = false } = {}) {
+  const values = { ...(stored !== null ? { theme: stored } : {}), ...(storedAccent !== null ? { accent: storedAccent } : {}), ...storage };
   const span = { textContent: "" };
   const listeners = {};
   const doc = {
@@ -111,6 +111,25 @@ test("the header has a labelled text size group of three options before the them
   const pressed = [...group[2].matchAll(/aria-pressed="true"/g)];
   assert.equal(pressed.length, 1);
   assert.ok(header[1].indexOf('id="text-size"') < header[1].indexOf('id="theme-toggle"'));
+});
+
+test("the inline script restores the stored accent before first paint", () => {
+  assert.equal(run({ storedAccent: "green" }).doc.documentElement.dataset.accent, "green");
+  assert.equal(run().doc.documentElement.dataset.accent, "blue");
+  assert.equal(run({ storedAccent: "junk" }).doc.documentElement.dataset.accent, "blue");
+  const both = run({ stored: "dark", storedAccent: "pink" }).doc.documentElement.dataset;
+  assert.equal(both.theme, "dark");
+  assert.equal(both.accent, "pink");
+});
+
+test("the inline script's accent list matches accent.js", () => {
+  const { ACCENTS } = require("../accent.js");
+  const list = inline[1].match(/\[((?:\s*"[a-z]+",?)+)\s*\]\.indexOf\(a\)/);
+  assert.ok(list, "accent list not found in inline script");
+  assert.deepEqual(JSON.parse("[" + list[1] + "]"), ACCENTS);
+  for (const name of ACCENTS) {
+    assert.equal(run({ storedAccent: name }).doc.documentElement.dataset.accent, name);
+  }
 });
 
 test("the footer markup has the year slot and no hard-coded year", () => {

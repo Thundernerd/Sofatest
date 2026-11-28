@@ -20,6 +20,7 @@ const STATIC = new Map([
   ["/styles.css", ["styles.css", "text/css; charset=utf-8"]],
   ["/theme.js", ["theme.js", "text/javascript; charset=utf-8"]],
   ["/sync.js", ["sync.js", "text/javascript; charset=utf-8"]],
+  ["/accent.js", ["accent.js", "text/javascript; charset=utf-8"]],
 ]);
 
 class HttpError extends Error {
