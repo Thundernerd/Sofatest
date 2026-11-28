@@ -7,6 +7,8 @@
     if (typeof document !== "undefined") {
       // Kept so sync.js can hear about clicks and apply themes from other devices.
       api.controller = api.init(window, document);
+      // Text size is device-only: it has its own controller, which sync.js never reads.
+      api.textSizeController = api.textSize.init(window, document);
     }
   }
 })(typeof self !== "undefined" ? self : this, function () {
@@ -139,7 +141,77 @@
     };
   }
 
+  // --- Text size (device only, never synced) ---------------------------------
+  // Kept apart from the theme controller above, so sync.js cannot see it.
+  var SIZE_KEY = "textSize";
+  var SIZES = ["small", "medium", "large"];
+  var DEFAULT_SIZE = "medium";
+
+  function isSize(value) {
+    return SIZES.indexOf(value) !== -1;
+  }
+
+  function getStoredSize(win) {
+    try {
+      var value = win.localStorage.getItem(SIZE_KEY);
+      return isSize(value) ? value : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function setStoredSize(win, size) {
+    try {
+      win.localStorage.setItem(SIZE_KEY, size);
+    } catch (e) {
+      // Storage unavailable: keep the size for this page view only.
+    }
+  }
+
+  function sizeButtons(doc) {
+    var group = doc.getElementById("text-size");
+    if (!group || !group.querySelectorAll) return [];
+    return Array.prototype.slice.call(group.querySelectorAll("[data-size]"));
+  }
+
+  function applySize(doc, size) {
+    doc.documentElement.dataset.textSize = size;
+    sizeButtons(doc).forEach(function (button) {
+      var active = button.dataset.size === size;
+      button.setAttribute("aria-pressed", active ? "true" : "false");
+      if (button.classList) button.classList.toggle("is-active", active);
+    });
+  }
+
+  function initSize(win, doc) {
+    var current = getStoredSize(win) || DEFAULT_SIZE;
+    applySize(doc, current);
+    sizeButtons(doc).forEach(function (button) {
+      button.addEventListener("click", function () {
+        var size = button.dataset.size;
+        if (!isSize(size)) return;
+        current = size;
+        applySize(doc, current);
+        setStoredSize(win, current);
+      });
+    });
+    return {
+      get size() {
+        return current;
+      },
+    };
+  }
+
   return {
+    textSize: {
+      STORAGE_KEY: SIZE_KEY,
+      SIZES: SIZES.slice(),
+      DEFAULT: DEFAULT_SIZE,
+      getStored: getStoredSize,
+      setStored: setStoredSize,
+      apply: applySize,
+      init: initSize,
+    },
     STORAGE_KEY: STORAGE_KEY,
     UPDATED_KEY: UPDATED_KEY,
     getStoredTheme: getStoredTheme,

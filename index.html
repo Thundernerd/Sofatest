@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Sofatest</title>
     <script>
-      // Apply the theme and accent colour before first paint, so the page never flashes the wrong one,
-      // and fill in the footer's year from the visitor's clock once the page is parsed.
+      // Apply the theme, the text size and the accent colour before first paint, so the page never flashes
+      // the wrong one, and fill in the footer's year from the visitor's clock once the page is parsed.
       (function () {
         var theme = "light";
         try {
@@ -15,6 +15,16 @@
           else if (matchMedia("(prefers-color-scheme: dark)").matches) theme = "dark";
         } catch (e) {}
         document.documentElement.dataset.theme = theme;
+
+        // Text size is kept on this device only; it is never synced.
+        var size = "medium";
+        try {
+          var storedSize = localStorage.getItem("textSize");
+          if (storedSize === "small" || storedSize === "medium" || storedSize === "large") {
+            size = storedSize;
+          }
+        } catch (e) {}
+        document.documentElement.dataset.textSize = size;
 
         var accent = "blue";
         try {
@@ -43,6 +53,11 @@
           <input class="accent-swatch" type="radio" name="accent" value="orange" aria-label="Orange" />
           <input class="accent-swatch" type="radio" name="accent" value="pink" aria-label="Pink" />
         </fieldset>
+        <div id="text-size" role="group" aria-label="Text size">
+          <button type="button" data-size="small" aria-pressed="false">Small</button>
+          <button type="button" data-size="medium" aria-pressed="true" class="is-active">Medium</button>
+          <button type="button" data-size="large" aria-pressed="false">Large</button>
+        </div>
         <button id="theme-toggle" type="button" aria-pressed="false" aria-label="Toggle dark mode">
           🌙 Dark
         </button>
@@ -91,6 +106,7 @@
         dark themes. Your choice is remembered; until you make one, the page follows your
         system's theme. Pick an accent colour with the swatches next to it; it is remembered on
         this device. Turn on sync to have your choice follow you to your other devices.
+        You can also pick a small, medium or large text size; that choice stays on this device.
       </p>
     </main>
     <footer>

@@ -2,6 +2,8 @@
 
 A small page with a light/dark theme toggle in its header (`index.html`, `styles.css`, `theme.js`),
 whose theme can sync across a visitor's devices with an anonymous sync code (`sync.js`, `server.js`).
+Beside the toggle, visitors can pick a Small, Medium or Large text size (Medium by default). That choice is
+remembered on the device it was picked on only and is never synced.
 It also has an accent colour picker (`accent.js`), remembered on this device (not synced).
 
 ## Run it with sync
