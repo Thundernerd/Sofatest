@@ -5,7 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Sofatest</title>
     <script>
-      // Apply the theme before first paint, so the page never flashes the wrong one.
+      // Apply the theme before first paint, so the page never flashes the wrong one,
+      // and fill in the footer's year from the visitor's clock once the page is parsed.
       (function () {
         var theme = "light";
         try {
@@ -14,6 +15,11 @@
           else if (matchMedia("(prefers-color-scheme: dark)").matches) theme = "dark";
         } catch (e) {}
         document.documentElement.dataset.theme = theme;
+
+        document.addEventListener("DOMContentLoaded", function () {
+          var year = document.getElementById("footer-year");
+          if (year) year.textContent = String(new Date().getFullYear());
+        });
       })();
     </script>
     <link rel="stylesheet" href="styles.css" />
@@ -69,6 +75,9 @@
         system's theme. Turn on sync to have your choice follow you to your other devices.
       </p>
     </main>
+    <footer>
+      <p>© <span id="footer-year"></span> Sofatest</p>
+    </footer>
     <script src="theme.js" defer></script>
     <script src="sync.js" defer></script>
   </body>
