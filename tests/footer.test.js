@@ -18,7 +18,7 @@ function fixedDate(iso) {
 }
 
 // Runs the inline head script against a fake document, then fires DOMContentLoaded.
-function run({ date, footer = true, stored = null } = {}) {
+function run({ date, footer = true, stored = null, storedAccent = null } = {}) {
   const span = { textContent: "" };
   const listeners = {};
   const doc = {
@@ -30,7 +30,9 @@ function run({ date, footer = true, stored = null } = {}) {
   };
   const sandbox = {
     document: doc,
-    localStorage: { getItem: (k) => (k === "theme" ? stored : null) },
+    localStorage: {
+      getItem: (k) => ({ theme: stored, accent: storedAccent })[k] ?? null,
+    },
     matchMedia: () => ({ matches: false }),
   };
   if (date) sandbox.Date = fixedDate(date);
@@ -61,6 +63,25 @@ test("a missing footer element does not throw", () => {
 test("the theme half of the script still works", () => {
   assert.equal(run({ stored: "dark" }).doc.documentElement.dataset.theme, "dark");
   assert.equal(run().doc.documentElement.dataset.theme, "light");
+});
+
+test("the inline script restores the stored accent before first paint", () => {
+  assert.equal(run({ storedAccent: "green" }).doc.documentElement.dataset.accent, "green");
+  assert.equal(run().doc.documentElement.dataset.accent, "blue");
+  assert.equal(run({ storedAccent: "junk" }).doc.documentElement.dataset.accent, "blue");
+  const both = run({ stored: "dark", storedAccent: "pink" }).doc.documentElement.dataset;
+  assert.equal(both.theme, "dark");
+  assert.equal(both.accent, "pink");
+});
+
+test("the inline script's accent list matches accent.js", () => {
+  const { ACCENTS } = require("../accent.js");
+  const list = inline[1].match(/\[((?:\s*"[a-z]+",?)+)\s*\]\.indexOf\(a\)/);
+  assert.ok(list, "accent list not found in inline script");
+  assert.deepEqual(JSON.parse("[" + list[1] + "]"), ACCENTS);
+  for (const name of ACCENTS) {
+    assert.equal(run({ storedAccent: name }).doc.documentElement.dataset.accent, name);
+  }
 });
 
 test("the footer markup has the year slot and no hard-coded year", () => {
