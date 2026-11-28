@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Sofatest</title>
     <script>
-      // Apply the theme before first paint, so the page never flashes the wrong one,
+      // Apply the theme and accent colour before first paint, so the page never flashes the wrong one,
       // and fill in the footer's year from the visitor's clock once the page is parsed.
       (function () {
         var theme = "light";
@@ -15,6 +15,13 @@
           else if (matchMedia("(prefers-color-scheme: dark)").matches) theme = "dark";
         } catch (e) {}
         document.documentElement.dataset.theme = theme;
+
+        var accent = "blue";
+        try {
+          var a = localStorage.getItem("accent");
+          if (["blue", "green", "purple", "orange", "pink"].indexOf(a) !== -1) accent = a;
+        } catch (e) {}
+        document.documentElement.dataset.accent = accent;
 
         document.addEventListener("DOMContentLoaded", function () {
           var year = document.getElementById("footer-year");
@@ -27,9 +34,19 @@
   <body>
     <header>
       <h1>Sofatest</h1>
-      <button id="theme-toggle" type="button" aria-pressed="false" aria-label="Toggle dark mode">
-        🌙 Dark
-      </button>
+      <div class="header-controls">
+        <fieldset id="accent-picker" class="accent-picker">
+          <legend class="visually-hidden">Accent colour</legend>
+          <input class="accent-swatch" type="radio" name="accent" value="blue" aria-label="Blue (default)" checked />
+          <input class="accent-swatch" type="radio" name="accent" value="green" aria-label="Green" />
+          <input class="accent-swatch" type="radio" name="accent" value="purple" aria-label="Purple" />
+          <input class="accent-swatch" type="radio" name="accent" value="orange" aria-label="Orange" />
+          <input class="accent-swatch" type="radio" name="accent" value="pink" aria-label="Pink" />
+        </fieldset>
+        <button id="theme-toggle" type="button" aria-pressed="false" aria-label="Toggle dark mode">
+          🌙 Dark
+        </button>
+      </div>
     </header>
     <section id="sync" hidden aria-labelledby="sync-title">
       <h2 id="sync-title">Sync across devices</h2>
@@ -72,13 +89,15 @@
       <p>
         This is a small demo page. Use the button in the header to switch between the light and
         dark themes. Your choice is remembered; until you make one, the page follows your
-        system's theme. Turn on sync to have your choice follow you to your other devices.
+        system's theme. Pick an accent colour with the swatches next to it; it is remembered on
+        this device. Turn on sync to have your choice follow you to your other devices.
       </p>
     </main>
     <footer>
       <p>© <span id="footer-year"></span> Sofatest</p>
     </footer>
     <script src="theme.js" defer></script>
+    <script src="accent.js" defer></script>
     <script src="sync.js" defer></script>
   </body>
 </html>

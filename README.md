@@ -2,6 +2,7 @@
 
 A small page with a light/dark theme toggle in its header (`index.html`, `styles.css`, `theme.js`),
 whose theme can sync across a visitor's devices with an anonymous sync code (`sync.js`, `server.js`).
+It also has an accent colour picker (`accent.js`), remembered on this device (not synced).
 
 ## Run it with sync
 
@@ -31,7 +32,7 @@ note that sync codes appear in API paths (`/api/sync/<code>`), so keep them out 
 ## Run it without sync
 
 Open `index.html` in a browser, or serve the folder with `python3 -m http.server` and visit http://localhost:8000.
-The theme toggle works and is remembered on that device. Opened as a file, the sync panel is hidden.
+The theme toggle works and is remembered on that device, and so is the accent colour picker (not synced). Opened as a file, the sync panel is hidden.
 Served by another static server, it shows but can't reach a sync server.
 
 ## Tests
